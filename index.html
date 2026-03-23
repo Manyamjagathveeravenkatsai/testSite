@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>University Portal</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: "Segoe UI", Roboto, sans-serif;
+    color: #222;
+}
+
+/* NAVBAR */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 60px;
+    background: white;
+    border-bottom: 1px solid #eee;
+}
+
+.logo {
+    font-weight: 600;
+    font-size: 18px;
+    color: #1a73e8;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.nav-item {
+    position: relative;
+    cursor: pointer;
+}
+
+/* DROPDOWN */
+.dropdown {
+    display: none;
+    position: absolute;
+    top: 35px;
+    background: white;
+    width: 260px;
+    border: 1px solid #eee;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.dropdown p {
+    margin: 0;
+    padding: 12px 16px;
+    border-bottom: 1px solid #f5f5f5;
+}
+
+.dropdown p:hover {
+    background: #f7f7f7;
+}
+
+.nav-item:hover .dropdown {
+    display: block;
+}
+
+/* LOGIN */
+.login-btn {
+    border: 1px solid #1a73e8;
+    padding: 6px 14px;
+    border-radius: 4px;
+    text-decoration: none;
+    color: #1a73e8;
+}
+
+.login-btn:hover {
+    background: #1a73e8;
+    color: white;
+}
+
+/* HERO */
+.hero {
+    position: relative;
+    height: 75vh;
+    background: url('https://images.unsplash.com/photo-1523240795612-9a054b0db644') center/cover no-repeat;
+    display: flex;
+    align-items: center;
+    padding: 0 60px;
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 500px;
+    color: white;
+}
+
+.hero h1 {
+    font-size: 44px;
+}
+
+.btn {
+    margin-top: 20px;
+    padding: 12px 22px;
+    background: #f5a623;
+    border: none;
+    color: white;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* SECTION */
+.section {
+    padding: 70px 60px;
+    background: #fafafa;
+}
+
+.cards {
+    display: flex;
+    gap: 30px;
+    margin-top: 30px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border: 1px solid #eee;
+    width: 260px;
+    border-radius: 6px;
+}
+
+/* FOOTER */
+footer {
+    padding: 20px;
+    text-align: center;
+    background: #f1f1f1;
+}
+
+/* LOGIN MODAL */
+#loginModal {
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.5);
+    justify-content:center;
+    align-items:center;
+}
+
+.modal-box {
+    background:white;
+    padding:30px;
+    border-radius:6px;
+    width:300px;
+}
+</style>
+
+<script>
+let isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
+
+/* OPEN LOGIN */
+function openLogin() {
+    document.getElementById("loginModal").style.display = "flex";
+}
+
+/* HANDLE LOGIN */
+function handleLogin() {
+    const username = document.getElementById("username").value;
+
+    if (username) {
+        isLoggedIn = true;
+        localStorage.setItem("isLoggedIn", "true");
+
+        alert("✅ Logged in!");
+
+        document.getElementById("loginModal").style.display = "none";
+
+        updatePrechat();
+
+        // Reload to ensure chat picks updated state
+        location.reload();
+    }
+}
+
+/* UPDATE PRECHAT */
+function updatePrechat() {
+    if (!window.embeddedservice_bootstrap) return;
+
+    let hiddenFields;
+
+    if (isLoggedIn) {
+        hiddenFields = {
+            "IsAuthorized": "true",
+            "ContactId": "003Hs00005nGfXaIAK"
+        };
+    } else {
+        hiddenFields = {
+            "IsAuthorized": "false"
+        };
+    }
+
+    embeddedservice_bootstrap.prechatAPI.setHiddenPrechatFields(hiddenFields);
+
+    console.log("✅ Prechat Updated:", hiddenFields);
+}
+
+/* INIT CHAT */
+function initEmbeddedMessaging() {
+    try {
+        embeddedservice_bootstrap.settings.language = 'en_US';
+
+        embeddedservice_bootstrap.init(
+            '00DHs00000Ehw7w',
+            'Ajim_premji_support_process',
+            'https://cl1733737391994.my.site.com/ESWAjimpremjisupportpr1774021178922',
+            {
+                scrt2URL: 'https://cl1733737391994.my.salesforce-scrt.com'
+            }
+        );
+    } catch (err) {
+        console.error('Error loading chat:', err);
+    }
+}
+
+/* WHEN CHAT READY */
+window.addEventListener("onEmbeddedMessagingReady", () => {
+    console.log("Chat Ready");
+
+    updatePrechat();
+});
+</script>
+
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="logo">Azim Premji University</div>
+
+    <div class="nav-links">
+        <div class="nav-item">About Us</div>
+
+        <div class="nav-item">
+            Programmes & Admissions
+            <div class="dropdown">
+                <p>UG Admissions</p>
+                <p>PG Admissions</p>
+            </div>
+        </div>
+
+        <div class="nav-item">Research</div>
+
+        <a href="#" class="login-btn" onclick="openLogin()">Login</a>
+    </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+    <div class="hero-content">
+        <h1>Shape Your Future</h1>
+        <p>Admissions open</p>
+        <button class="btn">Apply Now</button>
+    </div>
+</div>
+
+<!-- SECTION -->
+<div class="section">
+    <h2>Programmes</h2>
+    <div class="cards">
+        <div class="card">
+            <h3>UG</h3>
+        </div>
+        <div class="card">
+            <h3>PG</h3>
+        </div>
+    </div>
+</div>
+
+<footer>
+    © 2025 University Portal
+</footer>
+
+<!-- LOGIN MODAL -->
+<div id="loginModal">
+    <div class="modal-box">
+        <h3>Login</h3>
+        <input type="text" id="username" placeholder="Username" style="width:100%; padding:8px; margin-bottom:10px;">
+        <input type="password" id="password" placeholder="Password" style="width:100%; padding:8px; margin-bottom:10px;">
+        <button onclick="handleLogin()" style="width:100%; padding:10px; background:#1a73e8; color:white; border:none;">
+            Login
+        </button>
+    </div>
+</div>
+
+<!-- CHAT SCRIPT -->
+<script src="https://cl1733737391994.my.site.com/ESWAjimpremjisupportpr1774021178922/assets/js/bootstrap.min.js"
+onload="initEmbeddedMessaging()"></script>
+
+</body>
+</html>
